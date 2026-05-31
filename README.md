@@ -1,6 +1,6 @@
 # Ufora Shortcuts
 
-A Chrome extension that adds keyboard shortcuts to Ufora to make navigating videos and the interface faster and easier. Also automaticly presses the Ufora login button.
+A Chrome extension that adds keyboard shortcuts to Ufora to make navigating videos and the interface faster and easier. Also automaticly presses the Ufora login button. Saves a bare minimum of 6 hours per year.
 
 <p align="center">
   <img src="./media/icon-v1.png" alt="Render of version 1 of the 3D logo I made in Blender 😄." width="280" />
@@ -66,12 +66,3 @@ npm run build
 ```
 
 The script will create `dist/` and a zip file named based on `manifest.json` (e.g. `Ufora Shortcuts-1.0.0.zip`).
-
-## Todo
-
-- [x] add ignore ctrl option in settings (default on)
-- [x] fix default course url sometimes being a url and sometimes the code
-- [x] switch course around (keys and values switched: key should be the physical keyboard button)
-
-6s (avg) maal 10 = 1min per dag
-minimum 6uur per jaar
