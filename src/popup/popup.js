@@ -15,6 +15,7 @@
 const defaultShortcutSettings = {
     altMode: "toggle",
     autoLogin: true,
+    ignoreCtrl: true,
 };
 let currentShortcutSettings = { ...defaultShortcutSettings };
 
@@ -94,10 +95,12 @@ function renderCustomShortcuts(courseShortcuts, elementId) {
 function renderSettings(settings) {
     const altMode = document.getElementById("altMode");
     const autoLogin = document.getElementById("autoLogin");
-    if (!altMode || !autoLogin) return;
+    const ignoreCtrl = document.getElementById("ignoreCtrl");
+    if (!altMode || !autoLogin || !ignoreCtrl) return;
 
     altMode.value = settings.altMode;
     autoLogin.checked = settings.autoLogin;
+    ignoreCtrl.checked = settings.ignoreCtrl;
 }
 
 async function saveShortcutSettings(settings) {
@@ -171,6 +174,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.getElementById("autoLogin")?.addEventListener("change", (event) => {
         saveShortcutSettings({ autoLogin: event.target.checked });
+    });
+    document.getElementById("ignoreCtrl")?.addEventListener("change", (event) => {
+        saveShortcutSettings({ ignoreCtrl: event.target.checked });
     });
 
     console.log("Extension popup initialized.");

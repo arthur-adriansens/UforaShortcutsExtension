@@ -14,6 +14,7 @@
 const defaultPreferences = {
     altMode: "toggle",
     autoLogin: true,
+    ignoreCtrl: true,
 };
 
 async function getPreferences() {
@@ -44,6 +45,8 @@ async function getPreferences() {
 let preferences = defaultPreferences;
 let fetchedPreferences = false;
 getPreferences();
+
+let ctrlDown = false;
 
 /* 1. UI SHORTCUTS */
 
@@ -175,6 +178,11 @@ function createCourseShortcutButtons() {
 }
 
 function toggleShowShortcuts(e, state = true) {
+    if (e?.key === "Control") {
+        ctrlDown = false;
+        return;
+    }
+
     if (e !== undefined) {
         if (e.key !== "Alt") return;
         e.preventDefault();
@@ -200,7 +208,13 @@ function uiShortcuts(e) {
 
     if (["input", "textarea"].includes(activeTag) || document.activeElement.isContentEditable) return;
 
+    if (e.key !== "Control" && ctrlDown && preferences?.ignoreCtrl) return;
+
     switch (e.key) {
+        case "Control":
+            ctrlDown = true;
+            break;
+
         case "Alt":
             if (preferences?.altMode === "toggle" || preferences?.altMode === undefined) {
                 showShortcuts = !showShortcuts;
@@ -275,6 +289,8 @@ function videoShortcuts(e) {
     // Prevent page moving
     if (["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(e.key) && mouseInVideoPlayer) e.preventDefault();
     if (e.key == " ") e.preventDefault();
+
+    if (e.key !== "Control" && ctrlDown && preferences?.ignoreCtrl) return;
 
     switch (e.key) {
         case "ArrowRight":
@@ -621,6 +637,13 @@ async function initializeShortcuts() {
 
 document.addEventListener("keydown", uiShortcuts);
 document.addEventListener("keyup", (e) => toggleShowShortcuts(e, false));
+document.addEventListener("visibilitychange", (e) => {
+    // TODO: alt+tab om te switchen zorgt voor problemen
+
+    // Tab switches
+    ctrlDown = false;
+    if (preferences?.altMode === "hold") toggleShowShortcuts(undefined, false);
+});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!message || message.type !== "shortcut_edit") return;
