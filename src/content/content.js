@@ -87,7 +87,7 @@ const shortcutConfigDefaults = {
     m: { action: "Mute / unmute", group: "videoShortcuts" },
 };
 
-let courseShortcuts = {}; // Maps courseId -> shortcut key
+let courseShortcuts = {}; // Maps shortcut key to their courseId or link
 let toastTimer;
 let toastHover = false;
 
@@ -155,18 +155,16 @@ function createCourseShortcutButtons() {
         btn.classList.add("shortcutButton");
         btn.style.cssText += `position: relative; pointer-events: ${showShortcuts ? "auto" : "none"}; display: ${showShortcuts ? "flex" : "none"}; opacity: 1; margin-right: .5rem;`;
 
-        let shortcutLetter = courseShortcuts[course_id];
-        if (shortcutLetter === undefined) {
-            // Search for courseId in the link (example: ufora.ugent.be/d2l/home/<courseId>) and link shortcut to button
-            for (let link in courseShortcuts) {
-                if (link.includes(course_id)) {
-                    shortcutLetter = courseShortcuts[link];
-                    break;
-                }
+        // Search for key that redirects to the course (with courseId) (example: ufora.ugent.be/d2l/home/<courseId>) and place shortcut key in UI button
+        let shortcutLetter;
+        for (let key in courseShortcuts) {
+            if (courseShortcuts[key].includes(course_id)) {
+                shortcutLetter = key;
+                break;
             }
         }
-        btn.textContent = shortcutLetter || "+";
 
+        btn.textContent = shortcutLetter || "+";
         btn.dataset.courseId = course_id;
         btn.onclick = changeShortcut;
 
@@ -244,7 +242,7 @@ function uiShortcuts(e) {
             break;
 
         default:
-            const courseId = Object.keys(courseShortcuts).find((id) => courseShortcuts[id] === e.key);
+            const courseId = courseShortcuts[e.key];
             if (!courseId || mouseInVideoPlayer) break;
 
             if (courseId.includes(".")) {
@@ -352,31 +350,28 @@ function mouseOutPlayer() {
 }
 
 function getShortcutStatus(value) {
-    const courseId = currentCourseSelected;
-
     const ch = String(value || "")
         .trim()
         .toLowerCase();
+
     if (ch.length !== 1 || /\s/.test(ch)) {
         return { valid: false, message: "Invalid shortcut" };
     }
 
-    const conflict = Object.entries(courseShortcuts).find(([id, key]) => key === ch && id !== courseId);
-    if (conflict) {
-        return { valid: "warning", message: `"${ch}" is already in use, old shortcut will be replaced`, conflict: conflict };
-    }
+    const conflict = courseShortcuts[ch] && !courseShortcuts[ch]?.includes(currentCourseSelected) ? [ch, courseShortcuts[ch]] : [];
+    if (conflict.length > 0) return { valid: "warning", message: `"${ch}" is already in use, old shortcut will be replaced`, conflict: conflict };
 
     return {
         valid: true,
-        message: courseShortcuts[courseId] === ch ? `Same as current shortcut: "${ch}"` : `Available shortcut: "${ch}"`,
+        message: courseShortcuts[ch] === currentCourseSelected ? `Same as current shortcut: "${ch}"` : `Available shortcut: "${ch}"`,
     };
 }
 
-function updateCourseShortcutButton(courseId) {
+function updateCourseShortcutButton(courseId, key) {
     shortcutButtons.forEach((btn) => {
         // courseId can be the id, or a link that contains the id ==> using includes: equal to id or includes id
         if (courseId.includes(btn?.dataset?.courseId)) {
-            btn.textContent = courseShortcuts[courseId] || "+";
+            btn.textContent = key || "+";
         }
     });
 }
@@ -417,8 +412,7 @@ function login() {
 // cancel & save button
 
 let popupOpen = false;
-let editor;
-let currentCourseSelected;
+let editor, currentCourseSelected, oldShortcut;
 
 function createShortcutEditorPopup() {
     const overlay = document.createElement("div");
@@ -430,7 +424,7 @@ function createShortcutEditorPopup() {
     box.innerHTML = `
         <div class="top">
             <h2 class="d2l-heading vui-heading-4">Course shortcut</h2>
-            <button type="button" id="shortcutPopupClose" class="d2l-body-compact">✕</button>
+            <button id="shortcutPopupClose" class="d2l-body-compact">✕</button>
         </div>
         <label for="shortcutPopupInput" class="d2l-body-compact">Shortcut</label>
         <input id="shortcutPopupInput" maxlength="1" class="d2l-body-compact" />
@@ -447,13 +441,17 @@ function createShortcutEditorPopup() {
                     <li><u>https://ufora.ugent.be/d2l/home/...</u> is the default home tab of the course</li>
                     <li><u>https://ufora.ugent.be/d2l/le/content/.../Home</u> will redirect to the content of the course instead of the home tab</li>
                 </ul>
-                Just copy and paste any url here.
+                
+                Just copy and paste any link here.
             </div>
         </i></p>
 
         <div class="controls">
-            <button id="shortcutPopupCancel" type="button">Cancel</button>
-            <button id="shortcutPopupSave" type="button">Save</button>
+            <button id="shortcutPopupDelete">Delete</button>
+            <div>
+                <button id="shortcutPopupCancel">Cancel</button>
+                <button id="shortcutPopupSave">Save</button>
+            </div>
         </div>
     `;
 
@@ -481,6 +479,7 @@ function createShortcutEditorPopup() {
         closeBtn: box.querySelector("#shortcutPopupClose"),
         cancelBtn: box.querySelector("#shortcutPopupCancel"),
         saveBtn: box.querySelector("#shortcutPopupSave"),
+        deleteBtn: box.querySelector("#shortcutPopupDelete"),
     };
 
     editor.overlay.addEventListener("click", (event) => {
@@ -489,12 +488,18 @@ function createShortcutEditorPopup() {
 
     editor.closeBtn.addEventListener("click", closePopup);
     editor.cancelBtn.addEventListener("click", closePopup);
+    editor.deleteBtn.addEventListener("click", async () => {
+        delete courseShortcuts[oldShortcut];
+        await saveShortcutsToStorage();
+        updateCourseShortcutButton(currentCourseSelected);
+        closePopup();
+    });
     editor.saveBtn.addEventListener("click", async () => {
-        const value = String(editor.input.value || "")
+        const key = String(editor.input.value || "")
             .trim()
             .toLowerCase();
 
-        const { valid, conflict } = getShortcutStatus(value);
+        const { valid, conflict } = getShortcutStatus(key);
         if (!valid) return;
 
         if (valid == "warning" && conflict?.length > 0) {
@@ -503,14 +508,16 @@ function createShortcutEditorPopup() {
         }
 
         // Add shortcut with courseId or link
-        if (editor.linkInput.value) delete courseShortcuts[currentCourseSelected];
+        if (editor.linkInput.value) delete courseShortcuts[key];
 
-        courseShortcuts[editor.linkInput.value || currentCourseSelected] = value;
+        // Remove old shortcut
+        if (oldShortcut in courseShortcuts) delete courseShortcuts[oldShortcut]; // Remove old shortcut
+        courseShortcuts[key] = editor.linkInput.value || currentCourseSelected;
         await saveShortcutsToStorage();
 
-        updateCourseShortcutButton(editor.linkInput.value || currentCourseSelected);
+        updateCourseShortcutButton(editor.linkInput.value || currentCourseSelected, key);
         closePopup();
-        showShortcutToast(`Saved shortcut "${value}"`);
+        showShortcutToast(`Saved shortcut "${key}"`);
     });
 
     editor.input.addEventListener("input", updateStatus);
@@ -527,19 +534,21 @@ function createShortcutEditorPopup() {
 function showCourseShortcutPopup(courseId, shortcut) {
     popupOpen = true;
     currentCourseSelected = courseId;
+    oldShortcut = shortcut;
     if (!editor) createShortcutEditorPopup();
 
     editor.overlay.style.display = "flex";
 
-    editor.input.value = courseShortcuts[courseId] || "";
+    editor.input.value = shortcut && shortcut !== "+" ? shortcut : "";
     editor.linkInput.value = "";
+
     if (shortcut !== "+") {
         editor.input.value = shortcut;
 
         if (courseId?.includes(".")) {
             editor.linkInput.value = courseId; // courseId is a link
         } else {
-            const link = Object.keys(courseShortcuts).find((id) => courseShortcuts[id] === shortcut);
+            const link = courseShortcuts[shortcut];
             if (link && link !== courseId) editor.linkInput.value = link;
         }
     }

@@ -135,11 +135,15 @@ p:has(i) {
 
 .shortcutEditorPopup>div.controls {
     display: flex;
-    justify-content: flex-end;
-    gap: .75rem;
+    justify-content: space-between;
+
+    &>div {
+        display: flex;
+        gap: .75rem;
+    }
 }
 
-.shortcutEditorPopup>div.controls>button {
+.shortcutEditorPopup>div.controls button {
     padding: .5rem 1rem;
     border-radius: .5rem;
     cursor: pointer;
@@ -163,6 +167,18 @@ p:has(i) {
 
         &:hover {
             background: #0b6f31;
+        }
+    }
+
+    &#shortcutPopupDelete {
+        border: 0px solid #e7000b;
+        background: #e900131a;
+        color: #e7000b;
+        transition: color 0.2s, background 0.2s, border 0.2s;
+
+        &:hover {
+            border: 1px solid #e7000b;
+            background: #e9001333;
         }
     }
 }
