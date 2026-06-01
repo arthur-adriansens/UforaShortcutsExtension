@@ -184,6 +184,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // Micro interaction
 document.addEventListener("mousemove", (e) => {
-    console.log(e.clientX / window.innerWidth, 100 - (e.clientX / window.innerWidth) * 100);
     document.documentElement.style.setProperty("--x", 100 - (e.clientX / window.innerWidth) * 100 + "%");
 });

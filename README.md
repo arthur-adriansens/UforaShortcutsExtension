@@ -1,6 +1,6 @@
 # Ufora Shortcuts
 
-A Chrome extension that adds keyboard shortcuts to Ufora to make navigating videos and the interface faster and easier. Also automaticly presses the Ufora login button. Saves a bare minimum of 6 hours per year.
+A Chrome extension that adds keyboard shortcuts to Ufora to make navigating videos and the interface faster and easier. Also automaticly presses the Ufora login button. Saves a bare minimum of 6 hours per year, all 50.000 students at UGent would save at least 300.000 hours per year or more than 34 years per year!
 
 <p align="center">
   <img src="./media/icon-v1.png" alt="Render of version 1 of the 3D logo I made in Blender 😄." width="280" />
