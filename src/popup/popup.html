@@ -5,9 +5,10 @@
         <title>Ufora Shortcuts</title>
         <link rel="stylesheet" href="popup.css" />
     </head>
+
     <body>
         <header>
-            <h2>Ufora Shortcuts</h2>
+            <h2>Ufora <span data-i18n="popup.shortcuts" style="text-transform: capitalize">shortcuts</span></h2>
 
             <div id="settingsToggle" data-icon="settings">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="settings-icon">
@@ -27,21 +28,21 @@
 
         <main>
             <div class="panel">
-                <h3>UI shortcuts:</h3>
+                <h3>UI <span data-i18n="popup.shortcuts">shortcuts</span>:</h3>
                 <ul id="uiShortcuts">
                     <li>Loading shortcuts…</li>
                 </ul>
             </div>
 
             <div class="panel">
-                <h3>Video shortcuts:</h3>
+                <h3>Video <span data-i18n="popup.shortcuts">shortcuts</span>:</h3>
                 <ul id="videoShortcuts">
                     <li>Loading shortcuts…</li>
                 </ul>
             </div>
 
             <div class="panel">
-                <h3>Custom shortcuts:</h3>
+                <h3 data-i18n="popup.customShortcuts">Custom shortcuts:</h3>
                 <ul id="customShortcuts">
                     <li>Loading shortcuts…</li>
                 </ul>
@@ -50,31 +51,41 @@
 
         <div id="settingsPanel" style="display: none">
             <div class="panel">
-                <h3>Settings</h3>
+                <h3 data-i18n="popup.settings">Settings</h3>
                 <div class="settingRow">
-                    <label for="altMode">Alt key behavior</label>
+                    <label for="altMode" data-i18n="popup.altMode">Alt key behavior</label>
                     <select id="altMode">
-                        <option value="toggle">Toggle shortcuts with Alt</option>
-                        <option value="hold">Hold Alt to show shortcuts</option>
+                        <option value="toggle" data-i18n="popup.toggleAlt">Toggle shortcuts with Alt</option>
+                        <option value="hold" data-i18n="popup.holdAlt">Hold Alt to show shortcuts</option>
                     </select>
                 </div>
 
                 <div class="settingRow">
-                    <label><input type="checkbox" id="ignoreCtrl" /> Ignore when ctrl is pressed</label>
+                    <label><input type="checkbox" id="ignoreCtrl" data-i18n="popup.ignoreCtrl" /> Ignore when ctrl is pressed</label>
                 </div>
 
                 <div class="settingRow">
-                    <label><input type="checkbox" id="autoLogin" /> Enable auto login</label>
+                    <label><input type="checkbox" id="autoLogin" data-i18n="popup.autoLogin" /> Enable auto login</label>
+                </div>
+
+                <div class="settingRow">
+                    <label for="language" data-i18n="popup.language">Language</label>
+                    <select id="language">
+                        <option value="en" data-i18n="languages.en">English</option>
+                        <option value="nl" data-i18n="languages.nl">Nederlands</option>
+                    </select>
                 </div>
             </div>
 
-            <p style="margin-top: 8px; margin-bottom: 0"><i style="font-size: 13px">Changes will be immediately applied, no refresh needed.</i></p>
+            <p style="margin-top: 8px; margin-bottom: 0">
+                <i style="font-size: 13px" data-i18n="popup.changes">Changes will be immediately applied, no refresh needed.</i>
+            </p>
         </div>
 
         <footer>
             <a id="feedback" href="https://buymeacoffee.com/arthura/new-extension-live" target="_blank" style="text-decoration: none; color: inherit">
                 <div class="panel">
-                    <h3>Give feedback</h3>
+                    <h3 data-i18n="popup.feedback">Give feedback</h3>
 
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                         <path

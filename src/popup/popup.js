@@ -16,8 +16,34 @@ const defaultShortcutSettings = {
     altMode: "toggle",
     autoLogin: true,
     ignoreCtrl: true,
+    language: "en",
 };
 let currentShortcutSettings = { ...defaultShortcutSettings };
+
+// Language translations
+let translations = {};
+
+async function loadTranslations() {
+    try {
+        const response = await fetch("translations.json");
+        translations = await response.json();
+        translatePage();
+    } catch (err) {
+        console.warn("Could not load translations:", err);
+    }
+}
+
+function getTranslation(key) {
+    const [section, item] = key.split(".");
+    return translations?.[section]?.[item]?.[currentShortcutSettings?.language || "en"] || "";
+}
+
+function translatePage() {
+    document.querySelectorAll("[data-i18n]").forEach((x) => {
+        let translation = getTranslation(x.dataset.i18n);
+        if (translation) x.textContent = getTranslation(x.dataset.i18n);
+    });
+}
 
 // Renders a list of shortcuts for a given group (UI, video or custom) into the specified element.
 function renderShortcutsByGroup(config, groupName, elementId) {
@@ -26,7 +52,8 @@ function renderShortcutsByGroup(config, groupName, elementId) {
     list.innerHTML = "";
 
     if (!config || Object.keys(config).length === 0) {
-        list.innerHTML = "<li style='word-break: normal'>No shortcuts configured. Reload a page on Ufora to setup the shortcuts automatically.</li>";
+        list.innerHTML =
+            "<li style='word-break: normal' data-i18n='popup.noShortcuts'>No shortcuts configured. Reload a page on Ufora to setup the shortcuts automatically.</li>";
         return;
     }
 
@@ -35,13 +62,13 @@ function renderShortcutsByGroup(config, groupName, elementId) {
         .map(([key, item]) => ({ label: key, description: item.action }));
 
     if (filtered.length === 0) {
-        list.innerHTML = "<li>No shortcuts in this group.</li>";
+        list.innerHTML = "<li data-i18n='popup.noShortcutsInGroup'>No shortcuts in this group.</li>";
         return;
     }
 
     filtered.forEach((item) => {
         const li = document.createElement("li");
-        li.innerHTML = `<strong>${item.label}</strong> ${item.description}`;
+        li.innerHTML = `<strong>${item.label}</strong> <span data-i18n="shortcut.${item.label}">${item.description}</span>`;
         list.appendChild(li);
     });
 }
@@ -52,7 +79,7 @@ function renderCustomShortcuts(courseShortcuts, elementId) {
     list.innerHTML = "";
 
     if (!courseShortcuts || Object.keys(courseShortcuts).length === 0) {
-        list.innerHTML = "<li>No custom shortcuts set.</li>";
+        list.innerHTML = "<li data-i18n='popup.noCustomShortcuts'>No custom shortcuts set.</li>";
         return;
     }
 
@@ -60,7 +87,7 @@ function renderCustomShortcuts(courseShortcuts, elementId) {
         const li = document.createElement("li");
         li.innerHTML =
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>';
-        li.innerHTML += `<strong>${key}</strong> Course `;
+        li.innerHTML += `<strong>${key}</strong> <span data-i18n="popup.course">Course</span> `;
 
         if (courseId.includes(".")) {
             // courseId is a link
@@ -101,6 +128,7 @@ function renderSettings(settings) {
     altMode.value = settings.altMode;
     autoLogin.checked = settings.autoLogin;
     ignoreCtrl.checked = settings.ignoreCtrl;
+    document.getElementById("language").value = settings.language;
 }
 
 async function saveShortcutSettings(settings) {
@@ -151,10 +179,13 @@ async function loadShortcutsFromStorage() {
         renderShortcutsByGroup({}, "videoShortcuts", "videoShortcuts");
         renderCustomShortcuts({}, "customShortcuts");
     }
+
+    translatePage();
 }
 
 // Handles any necessary initialization for the extension's popup.
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadTranslations();
     loadShortcutsFromStorage();
 
     // Event listeners for settings changes
@@ -177,6 +208,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.getElementById("ignoreCtrl")?.addEventListener("change", (event) => {
         saveShortcutSettings({ ignoreCtrl: event.target.checked });
+    });
+    document.getElementById("language")?.addEventListener("change", (event) => {
+        saveShortcutSettings({ language: event.target.value });
+        translatePage();
     });
 
     console.log("Extension popup initialized.");

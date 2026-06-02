@@ -1,0 +1,110 @@
+{
+    "languages": {
+        "en": "English",
+        "nl": "Nederlands"
+    },
+    "languages_not_supported": {
+        "fr": "Français",
+        "de": "Deutsch"
+    },
+    "popup": {
+        "shortcuts": {
+            "en": "shortcuts",
+            "nl": "sneltoetsen"
+        },
+        "customShortcuts": {
+            "en": "Custom shortcuts",
+            "nl": "Aangepaste sneltoetsen"
+        },
+        "settings": {
+            "en": "Settings",
+            "nl": "Instellingen"
+        },
+        "altMode": {
+            "en": "Alt key behavior",
+            "nl": "Alt-toetsgedrag"
+        },
+        "toggleAlt": {
+            "en": "Toggle shortcuts with Alt",
+            "nl": "Schakel sneltoetsen in met Alt"
+        },
+        "holdAlt": {
+            "en": "Hold Alt to show shortcuts",
+            "nl": "Houd Alt ingedrukt om sneltoetsen te tonen"
+        },
+        "ignoreCtrl": {
+            "en": " Ignore when ctrl is pressed",
+            "nl": "Negeer wanneer ctrl is ingedrukt"
+        },
+        "autoLogin": {
+            "en": " Enable auto login",
+            "nl": "Automatisch inloggen inschakelen"
+        },
+        "changes": {
+            "en": "Changes will be immediately applied, no refresh needed.",
+            "nl": "Wijzigingen worden onmiddellijk toegepast, pagina herladen is niet nodig."
+        },
+        "feedback": {
+            "en": "Give feedback",
+            "nl": "Geef feedback"
+        },
+        "course": {
+            "en": "Course",
+            "nl": "Cursus"
+        },
+        "noShortcuts": {
+            "en": "No shortcuts configured. Reload a page on Ufora to setup the shortcuts automatically.",
+            "nl": "Geen sneltoetsen geconfigureerd. Herlaad een pagina op Ufora om de sneltoetsen automatisch in te stellen."
+        },
+        "noShortcutsInGroup": {
+            "en": "No shortcuts in this group.",
+            "nl": "Geen sneltoetsen in deze groep."
+        },
+        "noCustomShortcuts": {
+            "en": "No custom shortcuts set.",
+            "nl": "Geen eigen sneltoetsen ingesteld."
+        }
+    },
+    "shortcut": {
+        "c": {
+            "en": "Open course menu / show course shortcuts",
+            "nl": "Open cursusmenu / toon sneltoetsen voor cursus"
+        },
+        "u": {
+            "en": "Open notifications",
+            "nl": "Open meldingen"
+        },
+        "Alt": {
+            "en": "Show shortcut badges",
+            "nl": "Toon sneltoetsbadge"
+        },
+        "Space": {
+            "en": "Play / pause",
+            "nl": "Afspelen / pauzeren"
+        },
+        "ArrowRight": {
+            "en": "Skip forward 5s",
+            "nl": "5s vooruitspringen"
+        },
+        "ArrowLeft": {
+            "en": "Skip back 5s",
+            "nl": "5s terugspringen"
+        },
+        "ArrowUp": {
+            "en": "Volume up",
+            "nl": "Volume omhoog"
+        },
+        "ArrowDown": {
+            "en": "Volume down",
+            "nl": "Volume omlaag"
+        },
+        "f": {
+            "en": "Toggle fullscreen",
+            "nl": "Volledig scherm in-/uitschakelen"
+        },
+        "m": {
+            "en": "Mute / unmute",
+            "nl": "Geluid in-/uitschakelen"
+        }
+    }
+}

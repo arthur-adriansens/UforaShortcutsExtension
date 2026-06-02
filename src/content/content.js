@@ -15,6 +15,7 @@ const defaultPreferences = {
     altMode: "toggle",
     autoLogin: true,
     ignoreCtrl: true,
+    language: "en",
 };
 
 async function getPreferences() {

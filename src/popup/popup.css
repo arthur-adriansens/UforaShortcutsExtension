@@ -182,7 +182,6 @@ ul {
 li {
     margin-bottom: 8px;
     padding: 6px 10px;
-    word-break: break-all;
     position: relative;
     line-height: 1.4;
     transition: padding .2s;
@@ -206,6 +205,10 @@ li {
     &:hover>svg {
         opacity: 1;
     }
+}
+
+ul#customShortcuts {
+    word-break: break-all;
 }
 
 .settingRow {
