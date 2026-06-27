@@ -41,7 +41,7 @@ function getTranslation(key) {
 function translatePage() {
     document.querySelectorAll("[data-i18n]").forEach((x) => {
         let translation = getTranslation(x.dataset.i18n);
-        if (translation) x.textContent = getTranslation(x.dataset.i18n);
+        if (translation) x.textContent = translation;
     });
 }
 
@@ -129,6 +129,10 @@ function renderSettings(settings) {
     autoLogin.checked = settings.autoLogin;
     ignoreCtrl.checked = settings.ignoreCtrl;
     document.getElementById("language").value = settings.language;
+
+    // Toggle the language flag
+    document.querySelectorAll(".languageFlag img")?.forEach((x) => x.classList.add("hidden"));
+    document.querySelector(`img#flag-${settings.language || "en"}`).classList.remove("hidden");
 }
 
 async function saveShortcutSettings(settings) {
@@ -212,6 +216,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("language")?.addEventListener("change", (event) => {
         saveShortcutSettings({ language: event.target.value });
         translatePage();
+
+        // Toggle the language flag
+        document.querySelectorAll(".languageFlag img")?.forEach((x) => x.classList.add("hidden"));
+        document.querySelector(`img#flag-${event.target.value}`)?.classList?.remove("hidden");
     });
 
     console.log("Extension popup initialized.");

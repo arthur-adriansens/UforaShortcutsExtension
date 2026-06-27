@@ -33,11 +33,11 @@
             "nl": "Houd Alt ingedrukt om sneltoetsen te tonen"
         },
         "ignoreCtrl": {
-            "en": " Ignore when ctrl is pressed",
+            "en": "Ignore when ctrl is pressed",
             "nl": "Negeer wanneer ctrl is ingedrukt"
         },
         "autoLogin": {
-            "en": " Enable auto login",
+            "en": "Enable auto login",
             "nl": "Automatisch inloggen inschakelen"
         },
         "changes": {
@@ -63,6 +63,10 @@
         "noCustomShortcuts": {
             "en": "No custom shortcuts set.",
             "nl": "Geen eigen sneltoetsen ingesteld."
+        },
+        "language": {
+            "en": "Language",
+            "nl": "Taal"
         }
     },
     "shortcut": {
@@ -76,7 +80,7 @@
         },
         "Alt": {
             "en": "Show shortcut badges",
-            "nl": "Toon sneltoetsbadge"
+            "nl": "Toon sneltoetsbadges"
         },
         "Space": {
             "en": "Play / pause",

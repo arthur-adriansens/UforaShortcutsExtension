@@ -499,7 +499,7 @@ function createShortcutEditorPopup() {
         deleteBtn: box.querySelector("#shortcutPopupDelete"),
     };
 
-    editor.overlay.addEventListener("click", (event) => {
+    editor.overlay.addEventListener("mousedown", (event) => {
         if (event.target === editor.overlay) closePopup();
     });
 
@@ -639,9 +639,7 @@ async function initializeShortcuts() {
 document.addEventListener("keydown", uiShortcuts);
 document.addEventListener("keyup", (e) => toggleShowShortcuts(e, false));
 document.addEventListener("visibilitychange", (e) => {
-    // TODO: alt+tab om te switchen zorgt voor problemen
-
-    // Tab switches
+    // Tab switches (alt+tab om te switchen zorgt voor problemen)
     ctrlDown = false;
     if (preferences?.altMode === "hold") toggleShowShortcuts(undefined, false);
 });
