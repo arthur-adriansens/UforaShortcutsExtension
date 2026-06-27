@@ -410,6 +410,36 @@ const updateStatus = () => {
     editor.saveBtn.style.opacity = valid ? "1" : "0.55";
 };
 
+function waitForElement(selector, { root = document.body, timeout } = {}) {
+    return new Promise((resolve, reject) => {
+        // Check immediately (in case it's already there)
+        const existing = root.querySelector(selector);
+        if (existing) return resolve(existing);
+
+        // Observe DOM changes
+        const observer = new MutationObserver(() => {
+            const el = root.querySelector(selector);
+            if (el) {
+                observer.disconnect();
+                resolve(el);
+            }
+        });
+
+        observer.observe(root, {
+            childList: true,
+            subtree: true,
+        });
+
+        // Optional timeout
+        if (timeout) {
+            setTimeout(() => {
+                observer.disconnect();
+                reject(new Error("Element not found within timeout"));
+            }, timeout);
+        }
+    });
+}
+
 /* 4. AUTO LOGIN */
 
 function login() {
@@ -694,3 +724,104 @@ window.onload = async () => {
 
     searchVideoPlayer();
 };
+
+// Auto login when popup appears
+
+waitForElement(".d2l-dialog.d2l-dialog-mvc")
+    .then((el) => {
+        console.log("Dialog appeared");
+        window.open("/d2l/login?target=%2fd2l%2flp%2fauth%2fsessionlogin%2fFinalizeLogin%3fisUsernamePasswordLogin%3d0&sessionExpired=1", "_blank");
+    })
+    .catch(console.log);
+
+// waitForElement(".d2l-dialog.d2l-dialog-mvc")
+//     .then((el) => {
+//         console.log("Dialog appeared");
+//         return el.querySelector("iframe") ? el : waitForElement("iframe", { root: el }).then(() => el);
+//     })
+//     .then((el) => {
+//         if (preferences?.autoLogin !== undefined && !preferences.autoLogin) {
+//             console.log("Auto login disabled");
+//             return;
+//         }
+
+//         const iframe = el.querySelector("iframe");
+//         if (!iframe) {
+//             console.log("Iframe not found");
+//             return;
+//         }
+
+//         console.log("Waiting for iframe to load...");
+
+//         const handleIframe = () => {
+//             let doc;
+
+//             try {
+//                 doc = iframe.contentDocument || iframe.contentWindow.document;
+//             } catch (e) {
+//                 console.log("Cannot access iframe (cross-origin)", e);
+//                 return;
+//             }
+
+//             const start = () => {
+//                 console.log("Iframe DOM ready");
+
+//                 const tryFindLink = () => {
+//                     const link = doc.querySelector(".d2l-link");
+//                     console.log("Searching link:", !!link);
+//                     if (link) {
+//                         console.log("✅ Clicking login link");
+//                         link.click();
+//                         return true;
+//                     }
+//                     return false;
+//                 };
+
+//                 // Try immediately
+//                 if (tryFindLink()) return;
+
+//                 const observer = new MutationObserver(() => {
+//                     if (tryFindLink()) {
+//                         observer.disconnect();
+//                     }
+//                 });
+
+//                 // Observe entire document (more reliable than body)
+//                 observer.observe(doc.documentElement, {
+//                     childList: true,
+//                     subtree: true,
+//                 });
+
+//                 console.log("Observer attached to iframe DOM");
+//             };
+
+//             // Ensure body exists
+//             if (!doc.body) {
+//                 console.log("Waiting for iframe DOMContentLoaded...");
+//                 doc.addEventListener("DOMContentLoaded", start, { once: true });
+//             } else {
+//                 start();
+//             }
+//         };
+
+//         if (iframe.contentDocument?.readyState === "complete") {
+//             handleIframe();
+//         } else {
+//             iframe.addEventListener("load", handleIframe, { once: true });
+//         }
+//     })
+//     .catch(console.log);
+
+// waitForElement(".d2l-dialog.d2l-dialog-mvc")
+//     .then(() => {
+//         if (preferences?.autoLogin !== undefined && !preferences.autoLogin) return;
+
+//         setTimeout(() => {
+//             const active = document.activeElement;
+//             if (!active) return;
+
+//             active.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+//             active.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true }));
+//         }, 1000);
+//     })
+//     .catch(console.log);
